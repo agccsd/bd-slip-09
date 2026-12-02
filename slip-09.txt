@@ -1,0 +1,57 @@
+==================================================
+SLIP 9 - BIG DATA
+==================================================
+
+1. Write Hadoop shell commands to do the following:
+a. List the files in the root directory.
+hdfs dfs -ls /
+
+b. Create a new directory called "test".
+hdfs dfs -mkdir /test
+
+c. Change into the "test" directory.
+# Use /test in next command
+
+d. Create a subdirectory called "subtest".
+hdfs dfs -mkdir /test/subtest
+hdfs dfs -ls /test
+
+
+2. Consider the Temperature Data set. Write a Map Reduce program to find minimum temperature for each weather station.
+from mrjob.job import MRJob
+
+class MinTemp(MRJob):
+    def mapper(self, _, line):
+        data = line.split(',')
+        station = data[0]
+        entry = data[2]
+        temp = float(data[3])
+        if entry == "TMIN":
+            yield station, temp
+
+    def reducer(self, station, temp):
+        yield station, min(temp)
+
+if __name__ == '__main__':
+    MinTemp.run()
+
+
+3. Solve the following using HIVE. Write HQL queries for the following:
+1. Create a database with the name StudDetail.
+CREATE DATABASE StudDetail;
+
+2. Use the above created database.
+USE StudDetail;
+
+3. Create table Student with the fields (Student_id, age, class, Subject_opted, marks) where fields are terminated by ','.
+CREATE TABLE Student(Student_id INT, age INT, class STRING, Subject_opted STRING, marks INT)
+ROW FORMAT DELIMITED FIELDS TERMINATED BY ',';
+
+4. Load data from local storage in the path '/home/user/data/stud_marks'.
+LOAD DATA LOCAL INPATH '/home/user/data/stud_marks' INTO TABLE Student;
+
+5. Find the average marks per subject.
+SELECT Subject_opted, AVG(marks) FROM Student GROUP BY Subject_opted;
+
+6. Find subject wise maximum marks.
+SELECT Subject_opted, MAX(marks) FROM Student GROUP BY Subject_opted;
